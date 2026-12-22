@@ -1,35 +1,20 @@
-name: format
-
+name: Format
 on:
   push:
-    paths:
-      - "**/*.typ"
+    paths: ["**/*.typ", ".github/workflows/format.yml"]
   pull_request:
-    paths:
-      - "**/*.typ"
+    paths: ["**/*.typ", ".github/workflows/format.yml"]
+permissions:
+  contents: read
 
 jobs:
   typstyle:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install cargo-binstall
-        uses: cargo-bins/cargo-binstall@main
-
-      - name: Install typstyle
-        run: cargo binstall typstyle --no-confirm --locked
-
-      - name: Run typstyle check
-        id: fmt
+      - name: Check Typst formatting
         run: |
-          if ! typstyle --check $(find . -name '*.typ'); then
-            echo "not_formatted=true" >> $GITHUB_OUTPUT
-          else
-            echo "not_formatted=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Warn about formatting
-        if: steps.fmt.outputs.not_formatted == 'true'
-        run: |
-          echo "::warning file=.,title=Typstyle::Some files are not formatted. Run 'typstyle -i <file>' to fix."
+          curl -fsSL --retry 3 https://github.com/typstyle-rs/typstyle/releases/download/v0.15.4/typstyle-x86_64-unknown-linux-musl -o "$RUNNER_TEMP/typstyle"
+          echo "3a07eccb9e7153354015b13911a50cbcc07c2b10afaf753e1f41e54076793537  $RUNNER_TEMP/typstyle" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/typstyle"
+          "$RUNNER_TEMP/typstyle" --check .

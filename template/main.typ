@@ -1,31 +1,53 @@
-#import "@preview/hse-slides:0.1.0": *
+#import "@local/hse-slides:1.0.0": *
 
-#show grid.cell: set rect(fill: add-blue)
-#show rect.where(fill: add-blue): set text(fill: white)
-#show rect.where(fill: prim-blue): set text(fill: white)
-#show rect.where(fill: white): set text(fill: prim-blue)
-#set line(stroke: 1pt + gray)
-#set text(lang: "ru")
-#show link: underline
+#let title = "Название доклада"
+#let author = "Имя Фамилия"
+#set document(title: title, author: author)
 
 #show: presentation.with(
-  organization: [Название организации],
-  department: [Подразделение],
-  work-title: [Название презентации],
+  title: title,
+  short: [Краткое название],
+  author: author,
+  unit: [Название факультета],
+  subtitle: [Тема семинара],
+  date: [Москва, 2026],
+  sizes: brand,
 )
 
-#title-slide[
-  #set text(size: 1.2em)
-  Подзаголовок
-  #v(1fr)
-  #set text(size: 0.75em)
-  _Автор: Фамилия И.О., ГРУ-ПА_
-]
+// Светлый титул — #cover(dark: false). Градиент — #cover(style: "brand").
+#cover()
 
 #slide[
-  = Пример заголовка
-  - Пункт один
-  - Пункт два
+  = Вопрос исследования
+
+  #split[
+    *Задача*
+
+    Какой вопрос вы проверяете и почему он важен?
+  ][
+    *Метод*
+
+    Какие данные вы собрали и как проверили гипотезу?
+  ]
 ]
 
-#final-slide[]
+#section([Результаты], number: [01])
+
+#exhibit([Сравнение двух групп], note: [Условные данные])[
+  Сравните результаты групп. Укажите общую единицу измерения и объясните, как интерпретировать разницу.
+][
+  #bars(
+    (([Группа А], 55), ([Группа Б], 75)),
+    limit: 100,
+    suffix: "%",
+    highlight: 2,
+  )
+]
+
+#focus[Выводы][
+  Опишите ограничения исследования и условия, при которых вывод применим.
+][
+  Сформулируйте главный результат в одном предложении.
+]
+
+#closing(body: [#author \ #link("mailto:name@example.org")])

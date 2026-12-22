@@ -1,36 +1,61 @@
-#import "@preview/polylux:0.4.0": *
-#import "components.typ": *
-#import "colors.typ": *
-
-#let polylux-slide = slide
-
-#let slide(..args, body) = polylux-slide(..args)[
-  #slide-wrap[
-    #block(height: 15%, slide-header)
-    #pad(left: 2em, right: 2em, bottom: 2em)[
-      #body
-    ]
-  ]
+// Передаём параметры слайда в правило show. Сами страницы создаёт тема.
+// Метка ограничивает правило нашими элементами и не меняет чужие metadata.
+#let _page(kind, ..args) = [
+  #metadata((kind: kind, args: args)) <hse-slides-v1-page>
 ]
 
-#let title-slide(..args, body) = polylux-slide(..args)[
-  #set page(margin: 3em)
-  #slide-wrap[
-    #block(height: 30%)[
-      #title-slide-header
-    ]
-    #block[
-      #set text(size: 2.5em)
-      #strong(context title.get())
-    ]
-    #body
-  ]
-]
+#let cover = _page.with("cover")
+#let section = _page.with("section")
+#let closing = _page.with("closing")
+#let exhibit = _page.with("exhibit")
+#let figures = _page.with("figures")
+#let focus = _page.with("focus")
+#let photo = _page.with("photo")
+#let three = _page.with("three")
+#let tabular = _page.with("tabular")
+#let palette = _page.with("palette")
+#let canvas = _page.with("canvas")
 
-#let final-slide(..args, body) = polylux-slide(..args)[
-  #set page(margin: 0pt, fill: prim-blue)
-  #place(horizon + center)[
-    #image("../static/images/logo-dark.svg", width: 15%)
-  ]
-  #body
-]
+// Поддерживаем и #slide[Заголовок][Текст], и начальный заголовок первого уровня.
+#let slide(..args) = {
+  let pos = args.pos()
+  let opts = args.named()
+  assert(
+    pos.len() in (1, 2),
+    message: "Используйте #slide[Текст] или #slide[Заголовок][Текст].",
+  )
+  if pos.len() == 2 {
+    return _page("slide", ..args)
+  }
+  let body = pos.first()
+  if "title" in opts {
+    let title = opts.remove("title")
+    return _page("slide", title, body, ..opts)
+  }
+  if type(body) == content {
+    let items = if body.func() == [].func() { body.children } else { (body,) }
+    let i = items.position(x => x.func() not in ([ ].func(), parbreak))
+    if i != none {
+      let first = items.at(i)
+      if first.func() == heading and first.depth == 1 {
+        return _page("slide", first.body, items.slice(i + 1).join([]), ..opts)
+      }
+    }
+  }
+  _page("canvas", body, ..opts)
+}
+
+// Совместимость с обращениями из старого стартового файла.
+#let title-slide(..args) = {
+  let pos = args.pos()
+  assert(pos.len() <= 1)
+  let caption = pos.at(0, default: [])
+  cover(caption: if caption == [] { auto } else { caption }, ..args.named())
+}
+
+#let final-slide(..args) = {
+  let pos = args.pos()
+  assert(pos.len() <= 1)
+  let body = pos.at(0, default: [])
+  closing(body: if body == [] { none } else { body }, ..args.named())
+}

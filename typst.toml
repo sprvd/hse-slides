@@ -1,13 +1,16 @@
 [package]
 name = "hse-slides"
-version = "0.1.0"
+version = "1.0.0"
 entrypoint = "lib.typ"
 authors = ["@pine-free", "@sprvd"]
 license = "MIT"
-description = "Шаблон презентаций в стиле НИУ ВШЭ"
-repository = "https://github.com/cop1cat/hse-slides"
+description = "Неофициальный шаблон презентаций в стиле НИУ ВШЭ"
+repository = "https://github.com/sprvd/hse-slides"
 keywords = ["hse", "presentation", "slides", "russian"]
+compiler = "0.15.1"
+exclude = ["install.sh", ".github", "scripts", "tests", "docs", "examples", "build", ".gitignore"]
 
 [template]
 path = "template"
 entrypoint = "main.typ"
+thumbnail = "assets/thumbnail.png"

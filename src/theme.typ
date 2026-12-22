@@ -1,32 +1,51 @@
-#import "slides.typ": *
-#import "components.typ": *
-#import "states.typ": *
-#import "colors.typ": *
+#import "layouts.typ": brand, hse
 
 #let presentation(
-  organization: [Название организации],
-  department: [Подразделение],
-  work-title: [Название презентации],
-  body
+  title: auto,
+  author: none,
+  subtitle: none,
+  short: auto,
+  date: none,
+  unit: auto,
+  department: none,
+  work-title: auto,
+  organization: none,
+  sizes: brand,
+  font: "HSE Sans",
+  lang: "ru",
+  numbers: true,
+  total: false,
+  check: true,
+  auto-cover: false,
+  body,
 ) = {
-  context department-state.update(department)
-  context title.update(work-title)
-  context current-topic.update(work-title)
-
-  set text(font: "HSE Sans", fill: prim-blue, size: 14pt)
-  set par(spacing: 0.75em)
-  set page(paper: "presentation-16-9", fill: white)
-
-  show heading: it => {
-    block(below: 1em)[
-      #it.body
-    ]
+  let name = if title != auto {
+    title
+  } else if work-title != auto {
+    work-title
+  } else {
+    [Название презентации]
   }
-  show heading.where(level: 1): it => block(below: 1em)[
-    #set text(size: 1.5em, font: "HSE Sans", style: "normal")
-    #it.body
-    #context current-topic.update(it.body)
-  ]
-
+  let layouts = hse(
+    title: name,
+    short: short,
+    author: author,
+    subtitle: subtitle,
+    date: date,
+    unit: if unit == auto { organization } else { unit },
+    department: department,
+    sizes: sizes,
+    font: font,
+    lang: lang,
+    numbers: numbers,
+    total: total,
+    check: check,
+  )
+  show <hse-slides-v1-page>: it => {
+    let (kind, args) = it.value
+    let render = layouts.at(kind)
+    render(..args)
+  }
+  if auto-cover { (layouts.cover)() }
   body
 }

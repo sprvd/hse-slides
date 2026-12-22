@@ -1,0 +1,18 @@
+name: Test local package
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: typst-community/setup-typst@v5
+        with:
+          typst-version: "0.15.1"
+      - run: python tests/check.py
+      - run: bash tests/install.sh
