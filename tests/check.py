@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -48,6 +49,20 @@ def check(work: Path) -> None:
     for name, count in (("examples/demo", 9), ("examples/catalog", 21),
                         ("tests/api", 7), ("tests/legacy", 3)):
         render(ROOT / f"{name}.typ", count)
+    # The skill must remain usable when installed separately from the repository.
+    skill = ROOT / "skills/hse-slides"
+    instructions = (skill / "SKILL.md").read_text(encoding="utf-8")
+    assert instructions.startswith("---\nname: hse-slides\ndescription: ")
+    for path in re.findall(r"\]\(((?:assets|references)/[^)]+)\)", instructions):
+        assert (skill / path).is_file(), path
+    for name in ("assets/mini-talk.typ", "references/typst.md"):
+        assert SPEC in (skill / name).read_text(encoding="utf-8"), name
+    render(skill / "assets/mini-talk.typ", 4)
+    guide = (skill / "references/typst.md").read_text(encoding="utf-8")
+    snippet = re.search(r"```typst\n(.*?)\n```", guide, re.S)
+    assert snippet, "Missing Typst example in the skill guide"
+    (work / "guide.typ").write_text(snippet[1], encoding="utf-8")
+    render(work / "guide.typ", 2)
     headings = run(
         "typst", "eval", "query(heading).map(it => it.body)", "--in", ROOT / "tests/api.typ",
     )

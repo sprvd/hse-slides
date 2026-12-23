@@ -1,0 +1,4 @@
+interface:
+  display_name: "Презентации НИУ ВШЭ"
+  short_description: "Создание и проверка презентаций ВШЭ в Typst"
+  default_prompt: "Используй $hse-slides, чтобы подготовить презентацию для НИУ ВШЭ в Typst по моим материалам и проверить PDF."

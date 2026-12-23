@@ -8,7 +8,7 @@ description = "Неофициальный шаблон презентаций в
 repository = "https://github.com/sprvd/hse-slides"
 keywords = ["hse", "presentation", "slides", "russian"]
 compiler = "0.15.1"
-exclude = ["install.sh", ".github", "scripts", "tests", "docs", "examples", "build", ".gitignore"]
+exclude = ["install.sh", ".github", "scripts", "skills", "tests", "docs", "examples", "build", ".gitignore"]
 
 [template]
 path = "template"
